@@ -1,0 +1,314 @@
+
+
+
+
+
+-- Infinite Jump App LocalScript
+-- Place inside: StarterPlayer > StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+local infiniteJumpEnabled = false
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "InfiniteJumpApp"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = player.PlayerGui
+
+-------------------------------------------------
+-- FLOATING BUTTON
+-------------------------------------------------
+local appButton = Instance.new("Frame")
+appButton.Size = UDim2.new(0, 56, 0, 56)
+appButton.Position = UDim2.new(0, 20, 0.5, -28)
+appButton.BackgroundColor3 = Color3.fromRGB(25, 25, 60)
+appButton.BorderSizePixel = 0
+appButton.Active = true
+appButton.Draggable = true
+appButton.ZIndex = 10
+appButton.Parent = screenGui
+
+Instance.new("UICorner", appButton).CornerRadius = UDim.new(0, 16)
+
+local appStroke = Instance.new("UIStroke")
+appStroke.Color = Color3.fromRGB(100, 100, 255)
+appStroke.Thickness = 1.5
+appStroke.Parent = appButton
+
+local appIcon = Instance.new("TextLabel")
+appIcon.Size = UDim2.new(1, 0, 0.6, 0)
+appIcon.Position = UDim2.new(0, 0, 0.05, 0)
+appIcon.BackgroundTransparency = 1
+appIcon.Text = ""
+appIcon.TextScaled = true
+appIcon.ZIndex = 11
+appIcon.Parent = appButton
+
+local appLabel = Instance.new("TextLabel")
+appLabel.Size = UDim2.new(1, 0, 0.35, 0)
+appLabel.Position = UDim2.new(0, 0, 0.65, 0)
+appLabel.BackgroundTransparency = 1
+appLabel.Text = "SOLDIER"
+appLabel.TextColor3 = Color3.fromRGB(170, 170, 255)
+appLabel.TextSize = 9
+appLabel.Font = Enum.Font.GothamBold
+appLabel.ZIndex = 11
+appLabel.Parent = appButton
+
+-------------------------------------------------
+-- POPUP PANEL
+-------------------------------------------------
+local panel = Instance.new("Frame")
+panel.Size = UDim2.new(0, 230, 0, 130)
+panel.Position = UDim2.new(0, 86, 0.5, -65)
+panel.BackgroundColor3 = Color3.fromRGB(14, 14, 35)
+panel.BorderSizePixel = 0
+panel.Active = true
+panel.Draggable = true
+panel.Visible = false
+panel.ZIndex = 20
+panel.Parent = screenGui
+
+Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
+
+local panelStroke = Instance.new("UIStroke")
+panelStroke.Color = Color3.fromRGB(70, 70, 200)
+panelStroke.Thickness = 1.5
+panelStroke.Parent = panel
+
+-- Header bar
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, 40)
+header.BackgroundColor3 = Color3.fromRGB(20, 20, 50)
+header.BorderSizePixel = 0
+header.ZIndex = 21
+header.Parent = panel
+
+Instance.new("UICorner", header).CornerRadius = UDim.new(0, 14)
+
+-- Square off header bottom
+local headerFill = Instance.new("Frame")
+headerFill.Size = UDim2.new(1, 0, 0, 14)
+headerFill.Position = UDim2.new(0, 0, 1, -14)
+headerFill.BackgroundColor3 = Color3.fromRGB(20, 20, 50)
+headerFill.BorderSizePixel = 0
+headerFill.ZIndex = 21
+headerFill.Parent = header
+
+local headerTitle = Instance.new("TextLabel")
+headerTitle.Size = UDim2.new(1, -44, 1, 0)
+headerTitle.Position = UDim2.new(0, 14, 0, 0)
+headerTitle.BackgroundTransparency = 1
+headerTitle.Text = "MENU"
+headerTitle.TextColor3 = Color3.fromRGB(200, 200, 255)
+headerTitle.TextSize = 14
+headerTitle.Font = Enum.Font.GothamBold
+headerTitle.TextXAlignment = Enum.TextXAlignment.Left
+headerTitle.ZIndex = 22
+headerTitle.Parent = header
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 26, 0, 26)
+closeBtn.Position = UDim2.new(1, -34, 0.5, -13)
+closeBtn.BackgroundColor3 = Color3.fromRGB(160, 40, 40)
+closeBtn.BorderSizePixel = 0
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = Color3.fromRGB(255, 200, 200)
+closeBtn.TextSize = 12
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.ZIndex = 22
+closeBtn.Parent = header
+
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 8)
+
+-------------------------------------------------
+-- INFINITE JUMP ROW
+-------------------------------------------------
+local row = Instance.new("Frame")
+row.Size = UDim2.new(1, -24, 0, 52)
+row.Position = UDim2.new(0, 12, 0, 50)
+row.BackgroundColor3 = Color3.fromRGB(22, 22, 55)
+row.BorderSizePixel = 0
+row.ZIndex = 21
+row.Parent = panel
+
+Instance.new("UICorner", row).CornerRadius = UDim.new(0, 10)
+
+local rowStroke = Instance.new("UIStroke")
+rowStroke.Color = Color3.fromRGB(50, 50, 120)
+rowStroke.Thickness = 1
+rowStroke.Parent = row
+
+local rowIcon = Instance.new("TextLabel")
+rowIcon.Size = UDim2.new(0, 32, 1, 0)
+rowIcon.Position = UDim2.new(0, 8, 0, 0)
+rowIcon.BackgroundTransparency = 1
+rowIcon.Text = ""
+rowIcon.TextScaled = true
+rowIcon.ZIndex = 22
+rowIcon.Parent = row
+
+local rowLabel = Instance.new("TextLabel")
+rowLabel.Size = UDim2.new(0, 110, 0, 18)
+rowLabel.Position = UDim2.new(0, 46, 0, 8)
+rowLabel.BackgroundTransparency = 1
+rowLabel.Text = "Infinite Jump"
+rowLabel.TextColor3 = Color3.fromRGB(210, 210, 255)
+rowLabel.TextSize = 13
+rowLabel.Font = Enum.Font.GothamBold
+rowLabel.TextXAlignment = Enum.TextXAlignment.Left
+rowLabel.ZIndex = 22
+rowLabel.Parent = row
+
+local rowSub = Instance.new("TextLabel")
+rowSub.Size = UDim2.new(0, 110, 0, 14)
+rowSub.Position = UDim2.new(0, 46, 0, 28)
+rowSub.BackgroundTransparency = 1
+rowSub.Text = "Jump anytime"
+rowSub.TextColor3 = Color3.fromRGB(100, 100, 160)
+rowSub.TextSize = 10
+rowSub.Font = Enum.Font.Gotham
+rowSub.TextXAlignment = Enum.TextXAlignment.Left
+rowSub.ZIndex = 22
+rowSub.Parent = row
+
+-- Switch track
+local switchTrack = Instance.new("TextButton")
+switchTrack.Size = UDim2.new(0, 46, 0, 26)
+switchTrack.Position = UDim2.new(1, -54, 0.5, -13)
+switchTrack.BackgroundColor3 = Color3.fromRGB(55, 55, 80)
+switchTrack.BorderSizePixel = 0
+switchTrack.Text = ""
+switchTrack.ZIndex = 22
+switchTrack.Parent = row
+
+Instance.new("UICorner", switchTrack).CornerRadius = UDim.new(1, 0)
+
+-- Switch knob
+local knob = Instance.new("Frame")
+knob.Size = UDim2.new(0, 20, 0, 20)
+knob.Position = UDim2.new(0, 3, 0.5, -10)
+knob.BackgroundColor3 = Color3.fromRGB(170, 170, 200)
+knob.BorderSizePixel = 0
+knob.ZIndex = 23
+knob.Parent = switchTrack
+
+Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+-------------------------------------------------
+-- INFINITE JUMP STATUS WIDGET
+-- (shown/hidden by the switch)
+-------------------------------------------------
+local jumpWidget = Instance.new("Frame")
+jumpWidget.Size = UDim2.new(0, 180, 0, 42)
+jumpWidget.Position = UDim2.new(0.5, -90, 1, -60)
+jumpWidget.BackgroundColor3 = Color3.fromRGB(14, 14, 35)
+jumpWidget.BorderSizePixel = 0
+jumpWidget.Active = true
+jumpWidget.Draggable = true
+jumpWidget.Visible = false
+jumpWidget.ZIndex = 15
+jumpWidget.Parent = screenGui
+
+Instance.new("UICorner", jumpWidget).CornerRadius = UDim.new(0, 12)
+
+local widgetStroke = Instance.new("UIStroke")
+widgetStroke.Color = Color3.fromRGB(80, 200, 120)
+widgetStroke.Thickness = 1.5
+widgetStroke.Parent = jumpWidget
+
+local widgetDot = Instance.new("TextLabel")
+widgetDot.Size = UDim2.new(0, 14, 1, 0)
+widgetDot.Position = UDim2.new(0, 10, 0, 0)
+widgetDot.BackgroundTransparency = 1
+widgetDot.Text = "●"
+widgetDot.TextColor3 = Color3.fromRGB(80, 255, 120)
+widgetDot.TextSize = 12
+widgetDot.Font = Enum.Font.GothamBold
+widgetDot.ZIndex = 16
+widgetDot.Parent = jumpWidget
+
+local widgetLabel = Instance.new("TextLabel")
+widgetLabel.Size = UDim2.new(1, -32, 1, 0)
+widgetLabel.Position = UDim2.new(0, 28, 0, 0)
+widgetLabel.BackgroundTransparency = 1
+widgetLabel.Text = "∞ Infinite Jump: ON"
+widgetLabel.TextColor3 = Color3.fromRGB(180, 255, 200)
+widgetLabel.TextSize = 13
+widgetLabel.Font = Enum.Font.GothamBold
+widgetLabel.TextXAlignment = Enum.TextXAlignment.Left
+widgetLabel.ZIndex = 16
+widgetLabel.Parent = jumpWidget
+
+-------------------------------------------------
+-- LOGIC
+-------------------------------------------------
+local tweenInfo = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local panelOpen = false
+
+local function setSwitchVisual(on)
+    local knobPos = on and UDim2.new(1, -23, 0.5, -10) or UDim2.new(0, 3, 0.5, -10)
+    local trackColor = on and Color3.fromRGB(60, 200, 100) or Color3.fromRGB(55, 55, 80)
+    TweenService:Create(knob, tweenInfo, {Position = knobPos}):Play()
+    TweenService:Create(switchTrack, tweenInfo, {BackgroundColor3 = trackColor}):Play()
+end
+
+-- Switch toggles infinite jump AND shows/hides the widget
+switchTrack.MouseButton1Click:Connect(function()
+    infiniteJumpEnabled = not infiniteJumpEnabled
+    setSwitchVisual(infiniteJumpEnabled)
+    jumpWidget.Visible = infiniteJumpEnabled
+end)
+
+-- Panel open/close (only if not dragged)
+local dragStartPos = nil
+
+appButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragStartPos = input.Position
+    end
+end)
+
+appButton.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        if dragStartPos and (input.Position - dragStartPos).Magnitude < 6 then
+            panelOpen = not panelOpen
+            panel.Visible = panelOpen
+            appStroke.Color = panelOpen
+                and Color3.fromRGB(80, 200, 255)
+                or Color3.fromRGB(100, 100, 255)
+        end
+        dragStartPos = nil
+    end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    panelOpen = false
+    panel.Visible = false
+    appStroke.Color = Color3.fromRGB(100, 100, 255)
+end)
+
+-------------------------------------------------
+-- INFINITE JUMP (fixed - no ChangeState)
+-------------------------------------------------
+UserInputService.JumpRequest:Connect(function()
+    if not infiniteJumpEnabled then return end
+    local character = player.Character
+    if not character then return end
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local rootPart = character:FindFirstChild("HumanoidRootPart")
+    if humanoid and rootPart and humanoid.Health > 0 then
+        local power = humanoid.JumpPower > 0 and humanoid.JumpPower or 50
+        rootPart.AssemblyLinearVelocity = Vector3.new(
+            rootPart.AssemblyLinearVelocity.X,
+            power,
+            rootPart.AssemblyLinearVelocity.Z
+        )
+    end
+end)
